@@ -1,47 +1,50 @@
 <idea-plugin>
-    <id>com.github.palmerovicdev.architecturegenerator</id>
-    <name>Architecture Generator</name>
-    <vendor>palmerovicdev</vendor>
+    <id>com.github.palmerovicdev.structura</id>
+    <name>Structura</name>
+    <vendor url="https://github.com/palmerovicdev">palmerovicdev</vendor>
 
     <depends>com.intellij.modules.platform</depends>
 
-    <description><![CDATA[
-        This plugin, inspired by the Clean-Architecture Plugin developed by Tyxz, provides a powerful tool for generating directory structures for five distinct architectural patterns directly within your project. Whether you're working, this plugin can streamline your development process by automatically creating the necessary directory structure based on the chosen architectural pattern. With this plugin, you can focus more on writing code and less on setting up your project's directory structure.
+    <resource-bundle>messages.StructuraBundle</resource-bundle>
 
-        It is based on Clean-Architecture Plugin of Tyxz.
-    ]]></description>
+    <extensions defaultExtensionNs="com.intellij">
+        <notificationGroup id="Structura" displayType="BALLOON"
+                           bundle="messages.StructuraBundle" key="settings.title"/>
+        <projectConfigurable parentId="tools" id="com.github.palmerovicdev.structura.settings"
+                             instance="com.github.palmerovicdev.structura.settings.GeneratorConfigurable"
+                             bundle="messages.StructuraBundle" key="settings.title"/>
+    </extensions>
 
+    <!-- Action ids are public: users may have shortcuts assigned to them. -->
     <actions>
-        <group class="com.github.palmerovicdev.architecturegenerator.action.ActionGroup"
-               description="Choose an Architecture variant"
-               id="com.github.palmerovicdev.architecturegenerator" popup="true"
-               text="Generator">
-            <add-to-group anchor="after"
-                          group-id="NewGroup" relative-to-action="NewDir" />
-            <action class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateFlutter"
-                    description="Generate a new Clean-Architecture for Flutter"
-                    id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateFlutter"
-                    text="Clean-Flutter"/>
-            <action class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateSpring"
-                    description="Generate a new Clean-Architecture for Spring"
-                    id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateSpring"
-                    text="Clean-Spring"/>
-            <action class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateHex"
-                    description="Generate an Hexagonal-Architecture"
-                    id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateHex"
-                    text="Hexagonal"/>
-            <action class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateOnion"
-                    description="Generate an Onion-Architecture"
-                    id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateOnion"
-                    text="Onion"/>
-            <action class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateMvc"
-                    description="Generate a Mvc-Architecture"
-                    id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateMvc"
-                    text="Mvc"/>
-            <action class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateMvvm"
-                    description="Generate a Mvvm-Architecture"
-                    id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateMvvm"
-                    text="Mvvm"/>
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateFlutter"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateFlutter"
+                icon="/icons/layers.svg"/>
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateSpring"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateSpring"
+                icon="/icons/leaf.svg"/>
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateHex"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateHex"
+                icon="/icons/hexagon.svg"/>
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateOnion"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateOnion"
+                icon="/icons/onion.svg"/>
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateMvc"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateMvc"
+                icon="/icons/triangle.svg"/>
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateMvvm"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateMvvm"
+                icon="/icons/binding.svg"/>
+        <action id="com.github.palmerovicdev.structura.action.NewArchitecture"
+                class="com.github.palmerovicdev.structura.action.NewArchitectureAction"
+                icon="/icons/folders.svg"/>
+        <action id="com.github.palmerovicdev.structura.action.ConfigureTemplates"
+                class="com.github.palmerovicdev.structura.action.ConfigureTemplatesAction"
+                icon="AllIcons.General.Settings"/>
+
+        <group id="com.github.palmerovicdev.structura" class="com.github.palmerovicdev.structura.action.ArchitectureActionGroup"
+               popup="true" icon="/icons/layers.svg">
+            <add-to-group group-id="NewGroup" anchor="after" relative-to-action="NewDir"/>
         </group>
     </actions>
 </idea-plugin>
