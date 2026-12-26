@@ -1,4 +1,4 @@
-# Architecture Generator
+# Structura
 
 <!-- Plugin description -->
 Create the folder structure of an architecture in a few seconds, and see exactly what will be created before anything is written.
@@ -18,8 +18,12 @@ An IDE based on the IntelliJ Platform 2026.3 (build 263) or later.
 
 ## Install
 
-- From the IDE: **Settings | Plugins | Marketplace**, search for *Architecture Generator*.
+- From the IDE: **Settings | Plugins | Marketplace**, search for *Structura*.
 - From a ZIP: **Settings | Plugins | ⚙ | Install Plugin from Disk…**
+
+### Coming from Architecture Generator
+
+Structura replaces the Architecture Generator plugin. They are separate plugins: install Structura, uninstall the old one, and assign your shortcuts again.
 
 ## Use
 
@@ -104,12 +108,12 @@ viewModel/
 
 ## Settings
 
-**Settings | Tools | Architecture Generator**
+**Settings | Tools | Structura**
 
 | Setting | Scope |
 |---|---|
 | Initial architecture, reuse of existing folders, skipping the dialog, selecting the result | All projects |
-| Root folder name style, `.gitkeep` in empty folders, split Flutter data sources | This project, stored in `.idea/architecture-generator.xml` |
+| Root folder name style, `.gitkeep` in empty folders, split Flutter data sources | This project, stored in `.idea/structura.xml` |
 | Templates: visibility and order in the menu, your own templates and your changes to the included ones | All projects |
 
 ## Templates
@@ -125,7 +129,7 @@ api
 domain
 ```
 
-To share templates with your team, export them to `.architecture-templates.json` in the project folder and commit that file. Everyone who opens the project will see them.
+To share templates with your team, export them to `.structura.json` in the project folder and commit that file. Everyone who opens the project will see them.
 
 ```json
 {
@@ -172,7 +176,7 @@ In the release workflow, where `CI=true` and no path is set, the IDE version in 
 
 There are no automatic checks on pull requests: run `./gradlew check verifyPlugin` before merging.
 
-To release, publish a GitHub release whose tag is the version. That runs `publishPlugin`, which needs the secrets `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and `PRIVATE_KEY_PASSWORD`. Versions such as `2.1.0-beta.1` go to the `beta` channel.
+The first version of a new plugin must be uploaded by hand on [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/add). For later ones, publish a GitHub release whose tag is the version. That runs `publishPlugin`, which needs the secrets `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and `PRIVATE_KEY_PASSWORD`. Versions such as `2.1.0-beta.1` go to the `beta` channel.
 
 ## License
 

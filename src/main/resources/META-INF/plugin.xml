@@ -1,48 +1,48 @@
 <idea-plugin>
-    <id>com.github.palmerovicdev.architecturegenerator</id>
-    <name>Architecture Generator</name>
+    <id>com.github.palmerovicdev.structura</id>
+    <name>Structura</name>
     <vendor url="https://github.com/palmerovicdev">palmerovicdev</vendor>
 
     <depends>com.intellij.modules.platform</depends>
 
-    <resource-bundle>messages.ArchitectureGeneratorBundle</resource-bundle>
+    <resource-bundle>messages.StructuraBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <notificationGroup id="Architecture Generator" displayType="BALLOON"
-                           bundle="messages.ArchitectureGeneratorBundle" key="settings.title"/>
-        <projectConfigurable parentId="tools" id="com.github.palmerovicdev.architecturegenerator.settings"
-                             instance="com.github.palmerovicdev.architecturegenerator.settings.GeneratorConfigurable"
-                             bundle="messages.ArchitectureGeneratorBundle" key="settings.title"/>
+        <notificationGroup id="Structura" displayType="BALLOON"
+                           bundle="messages.StructuraBundle" key="settings.title"/>
+        <projectConfigurable parentId="tools" id="com.github.palmerovicdev.structura.settings"
+                             instance="com.github.palmerovicdev.structura.settings.GeneratorConfigurable"
+                             bundle="messages.StructuraBundle" key="settings.title"/>
     </extensions>
 
     <!-- Action ids are public: users may have shortcuts assigned to them. -->
     <actions>
-        <action id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateFlutter"
-                class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateFlutter"
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateFlutter"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateFlutter"
                 icon="/icons/layers.svg"/>
-        <action id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateSpring"
-                class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateSpring"
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateSpring"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateSpring"
                 icon="/icons/leaf.svg"/>
-        <action id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateHex"
-                class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateHex"
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateHex"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateHex"
                 icon="/icons/hexagon.svg"/>
-        <action id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateOnion"
-                class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateOnion"
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateOnion"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateOnion"
                 icon="/icons/onion.svg"/>
-        <action id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateMvc"
-                class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateMvc"
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateMvc"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateMvc"
                 icon="/icons/triangle.svg"/>
-        <action id="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateMvvm"
-                class="com.github.palmerovicdev.architecturegenerator.action.ActionGenerateMvvm"
+        <action id="com.github.palmerovicdev.structura.action.ActionGenerateMvvm"
+                class="com.github.palmerovicdev.structura.action.ActionGenerateMvvm"
                 icon="/icons/binding.svg"/>
-        <action id="com.github.palmerovicdev.architecturegenerator.action.NewArchitecture"
-                class="com.github.palmerovicdev.architecturegenerator.action.NewArchitectureAction"
+        <action id="com.github.palmerovicdev.structura.action.NewArchitecture"
+                class="com.github.palmerovicdev.structura.action.NewArchitectureAction"
                 icon="/icons/folders.svg"/>
-        <action id="com.github.palmerovicdev.architecturegenerator.action.ConfigureTemplates"
-                class="com.github.palmerovicdev.architecturegenerator.action.ConfigureTemplatesAction"
+        <action id="com.github.palmerovicdev.structura.action.ConfigureTemplates"
+                class="com.github.palmerovicdev.structura.action.ConfigureTemplatesAction"
                 icon="AllIcons.General.Settings"/>
 
-        <group id="com.github.palmerovicdev.architecturegenerator" class="com.github.palmerovicdev.architecturegenerator.action.ArchitectureActionGroup"
+        <group id="com.github.palmerovicdev.structura" class="com.github.palmerovicdev.structura.action.ArchitectureActionGroup"
                popup="true" icon="/icons/layers.svg">
             <add-to-group group-id="NewGroup" anchor="after" relative-to-action="NewDir"/>
         </group>

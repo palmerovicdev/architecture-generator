@@ -1,1 +1,1 @@
-rootProject.name = "architecture-generator"
+rootProject.name = "structura"

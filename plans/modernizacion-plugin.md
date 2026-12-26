@@ -1,4 +1,6 @@
-# Plan de modernización de Architecture Generator
+# Plan de modernización de Structura (antes Architecture Generator)
+
+> El plugin se publica como **Structura 1.0.0**, una ficha nueva en Marketplace con id `com.github.palmerovicdev.structura`. Lo que este plan llama 2.0.0 es esa versión. El repositorio conserva su nombre. Cambian los ids de las acciones, el archivo de ajustes (`structura.xml`) y el de equipo (`.structura.json`), así que los atajos de Architecture Generator no se conservan.
 
 Última revisión: 2026-12-25. Estado: **Fases 1 a 5 implementadas en la versión 2.0.0**, en la rama `feat/modernization-2.0`, sin publicar.
 
@@ -8,7 +10,7 @@
 |---|---|
 | Tests | 74, todos correctos |
 | Verificador contra IU-263.9005.84 | Compatible, sin avisos |
-| ZIP | `build/distributions/architecture-generator-2.0.0.zip` |
+| ZIP | `build/distributions/structura-1.0.0.zip` |
 | Prueba manual dentro del IDE | **Pendiente** |
 | CI en los PR | **Retirado** por decisión del usuario. GitHub no iniciaba los jobs: cuenta bloqueada por un problema de facturación |
 | `release.yml` | **Sin ejecutar**; necesita que se resuelva la facturación de GitHub |
@@ -21,6 +23,8 @@
 4. M2 y M4: capturas nuevas y ficha de Marketplace. Las imágenes de `asset/` ya no se usan en el README.
 5. 1.12: el changelog está corregido, pero el borrador 1.0.9 sigue en GitHub. Hay que borrarlo a mano.
 6. 1.16: Dependabot está agrupado; falta cerrar los PR antiguos.
+7. Subir la primera versión a mano: Marketplace no admite crear un plugin nuevo con `publishPlugin`.
+8. Decidir qué hacer con la ficha antigua (23431): avisar en ella del cambio u ocultarla.
 
 ### Cambios respecto a lo planificado
 
