@@ -6,29 +6,32 @@
 
 | Comprobación | Resultado |
 |---|---|
-| Tests | 58, todos correctos |
+| Tests | 74, todos correctos |
 | Verificador contra IU-263.9005.84 | Compatible, sin avisos |
 | ZIP | `build/distributions/architecture-generator-2.0.0.zip` |
 | Prueba manual dentro del IDE | **Pendiente** |
-| Workflows en GitHub | **Sin ejecutar**; solo se validó su sintaxis y la configuración de Gradle en modo CI |
+| CI en los PR | **Retirado** por decisión del usuario. GitHub no iniciaba los jobs: cuenta bloqueada por un problema de facturación |
+| `release.yml` | **Sin ejecutar**; necesita que se resuelva la facturación de GitHub |
 
 ### Pendiente antes de publicar
 
 1. Instalar el ZIP y probar a mano: seis plantillas, menú, ajustes, temas, teclado, lector de pantalla y zoom (incluye 3.13).
 2. Confirmar D1: comprobar qué plataforma usa el Android Studio estable.
-3. Comprobar que los secretos de publicación siguen vigentes.
+3. Resolver la facturación de GitHub y comprobar que los secretos de publicación siguen vigentes, o publicar desde el equipo.
 4. M2 y M4: capturas nuevas y ficha de Marketplace. Las imágenes de `asset/` ya no se usan en el README.
-5. 1.12: el changelog está corregido, pero el borrador 1.0.9 sigue en GitHub. El workflow borra los borradores antiguos al hacer push a `main`.
+5. 1.12: el changelog está corregido, pero el borrador 1.0.9 sigue en GitHub. Hay que borrarlo a mano.
 6. 1.16: Dependabot está agrupado; falta cerrar los PR antiguos.
 
 ### Cambios respecto a lo planificado
 
 - Se entrega directamente la 2.0.0, sin una 1.1.0 previa (D7).
-- El editor de plantillas (5.2) usa un esquema de texto con sangría y vista previa en vivo, en lugar de botones sobre un árbol. Permite añadir, renombrar, mover y pegar con el teclado, y conserva las carpetas que dependen de una opción.
+- El editor de plantillas (5.2) muestra un árbol editable y un texto con sangría, siempre sincronizados. También edita las opciones y las carpetas que dependen de ellas.
+- Todas las plantillas son editables, también las incluidas (5.1). Los cambios se guardan en los ajustes del usuario con el mismo id, y se puede volver a la original. Una incluida sin cambios recibe las mejoras de versiones nuevas; una editada se queda como la dejó el usuario.
 - Versiones fijadas: Gradle 9.5.0, IntelliJ Platform Gradle Plugin 2.18.1, Kotlin 2.4.20 y verificador 1.411. No son las últimas: ya estaban en la caché local y evitan descargas.
 - La ruta del IDE va en `local.properties`, ignorado por Git (1.2).
 - Generar sin diálogo usa la carpeta seleccionada, sin repetir el último nombre. Si hay algo que decidir, el diálogo aparece.
 - Qodana y Kover se han retirado porque el CI no los usaba.
+- `build.yml` se ha eliminado: no hay comprobaciones automáticas ni borrador de release (1.10 y Q2). Antes de fusionar se ejecuta `./gradlew check verifyPlugin` en local.
 
 ## Objetivo
 
@@ -138,7 +141,7 @@ Reglas:
 
 ### CI y publicación
 
-- [x] 1.10 Recuperar los jobs de tests y `verifyPlugin`, y actualizar a Java 25 y a las acciones vigentes.
+- [ ] 1.10 (retirado) Recuperar los jobs de tests y `verifyPlugin`, y actualizar a Java 25 y a las acciones vigentes.
 - [x] 1.11 Publicar en el canal `default`; usar `beta` u otro solo para versiones preliminares.
 - [ ] 1.12 Mover `[Unreleased]` al inicio del changelog, limpiar su contenido y decidir qué hacer con el borrador 1.0.9.
 - [x] 1.13 En `release.yml`, pasar el texto de la release por variable de entorno en lugar de interpolarlo en el script, porque hoy permite inyectar comandos.
@@ -236,7 +239,7 @@ Ubicación: **Settings | Tools | Architecture Generator**.
 
 Es la principal diferenciación del plugin. Para 2.0 basta con 5.1-5.5; el resto puede ir en 2.1.
 
-- [x] 5.1 Duplicar una plantilla incluida y editar la copia. Las incluidas son de solo lectura.
+- [x] 5.1 Editar cualquier plantilla, también las incluidas, y volver a la original.
 - [x] 5.2 Editor de árbol: añadir, renombrar, mover y eliminar, con la misma vista previa del diálogo.
 - [x] 5.3 Crear desde cero, con nombre, descripción e icono de un conjunto cerrado.
 - [x] 5.4 Impedir rutas inválidas y nombres hermanos duplicados. Avisar antes de descartar cambios.
@@ -272,7 +275,7 @@ Fuera de alcance: ejecutar comandos externos, instalar dependencias e inspeccion
 | Manual | Instalar el ZIP, seis plantillas, temas, teclado, zoom, reinicio y conservación de atajos |
 
 - [x] Q1 Cubrir como mínimo: archivo seleccionado, carpeta parcialmente existente, archivo en conflicto, coincidencia parcial de nombre, solo lectura y cancelar sin cambios.
-- [x] Q2 El CI bloquea la fusión si fallan los tests o el verificador.
+- [ ] Q2 (retirado) El CI bloquea la fusión si fallan los tests o el verificador.
 - [ ] Q3 Probar cada versión nueva del IDE antes de anunciar soporte.
 
 ## Documentación y Marketplace

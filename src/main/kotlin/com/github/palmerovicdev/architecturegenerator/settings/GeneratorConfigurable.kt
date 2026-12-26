@@ -1,11 +1,14 @@
 package com.github.palmerovicdev.architecturegenerator.settings
 
 import com.github.palmerovicdev.architecturegenerator.ArchitectureGeneratorBundle.message
+import com.github.palmerovicdev.architecturegenerator.template.ArchitectureTemplate
 import com.github.palmerovicdev.architecturegenerator.template.BuiltInTemplates
 import com.github.palmerovicdev.architecturegenerator.template.NameStyle
 import com.github.palmerovicdev.architecturegenerator.template.TemplateFormatException
+import com.github.palmerovicdev.architecturegenerator.template.TemplateOrigin
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.options.BoundSearchableConfigurable
+import com.intellij.openapi.options.ConfigurationException
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.openapi.ui.MessageDialogBuilder
@@ -17,6 +20,7 @@ import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.dsl.builder.toNullableProperty
 import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
+import java.io.IOException
 
 /** Settings | Tools | Architecture Generator. */
 class GeneratorConfigurable(private val project: Project) :
@@ -61,7 +65,7 @@ class GeneratorConfigurable(private val project: Project) :
                     checkBox(message("settings.gitkeep")).bindSelected(projectSettings.state::gitkeep)
                         .comment(message("settings.gitkeep.comment"))
                 }
-                for (template in BuiltInTemplates.all) for (option in template.options) {
+                for (template in catalog.templates) for (option in template.options) {
                     row {
                         checkBox("${template.name}: ${option.label}").bindSelected(
                             { option.id in projectSettings.enabledOptions(template) },
@@ -86,8 +90,11 @@ class GeneratorConfigurable(private val project: Project) :
         }
     }
 
+    private var loadedProjectTemplates: List<ArchitectureTemplate> = emptyList()
+
     private fun resetTemplates() {
         templateList.show(TemplateCatalog.load(project).templates, settings.state.hiddenTemplates)
+        loadedProjectTemplates = templateList.projectTemplates
     }
 
     private fun isTemplateListModified(): Boolean {
@@ -96,6 +103,16 @@ class GeneratorConfigurable(private val project: Project) :
     }
 
     private fun applyTemplates() {
+        // Only when they were edited here: the file may have changed on disk in the meantime.
+        val projectTemplates = templateList.projectTemplates
+        if (projectTemplates.toSet() != loadedProjectTemplates.toSet()) {
+            try {
+                TemplateCatalog.writeProjectTemplates(project, projectTemplates)
+            } catch (e: IOException) {
+                throw ConfigurationException(message("settings.error.project", TemplateCatalog.PROJECT_FILE, e.localizedMessage.orEmpty()))
+            }
+            loadedProjectTemplates = projectTemplates
+        }
         val stored = try {
             settings.readUserTemplates()
         } catch (_: TemplateFormatException) {
@@ -116,10 +133,10 @@ class GeneratorConfigurable(private val project: Project) :
     private fun confirmOverwrite(): Boolean =
         MessageDialogBuilder.yesNo(message("settings.overwrite.title"), message("settings.overwrite.text")).ask(project)
 
-    /** Restores order and visibility. The user's own templates stay, and nothing is saved until Apply. */
+    /** Restores order and visibility. Edited templates keep their changes, and nothing is saved until Apply. */
     private fun restoreDefaults() {
-        val builtIn = BuiltInTemplates.all
-        templateList.show(builtIn + templateList.templates.filter { template -> builtIn.none { it.id == template.id } }, emptySet())
+        val (builtIn, others) = templateList.templates.partition { it.origin == TemplateOrigin.BUILT_IN }
+        templateList.show(TemplateCatalog.sort(builtIn, BuiltInTemplates.all.map { it.id }) + others, emptySet())
     }
 
     companion object {

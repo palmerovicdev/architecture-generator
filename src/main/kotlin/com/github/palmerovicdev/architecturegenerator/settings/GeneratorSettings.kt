@@ -1,6 +1,7 @@
 package com.github.palmerovicdev.architecturegenerator.settings
 
 import com.github.palmerovicdev.architecturegenerator.template.ArchitectureTemplate
+import com.github.palmerovicdev.architecturegenerator.template.BuiltInTemplates
 import com.github.palmerovicdev.architecturegenerator.template.NameStyle
 import com.github.palmerovicdev.architecturegenerator.template.TemplateFormatException
 import com.github.palmerovicdev.architecturegenerator.template.TemplateJson
@@ -31,16 +32,31 @@ class GeneratorSettings : SimplePersistentStateComponent<GeneratorSettings.Prefe
         var userTemplates by string()
     }
 
-    /** Fails when the stored data is damaged or was written by a newer plugin version; it is then left untouched. */
+    @Volatile
+    private var parsed: Pair<String, List<ArchitectureTemplate>>? = null
+
+    /**
+     * The user's templates and the changed versions of built-in ones, which keep the built-in id.
+     * Fails when the stored data is damaged or was written by a newer plugin version; it is then left untouched.
+     */
     @Throws(TemplateFormatException::class)
     fun readUserTemplates(): List<ArchitectureTemplate> =
-        state.userTemplates?.takeIf(String::isNotBlank)?.let { TemplateJson.read(it, TemplateOrigin.USER) }.orEmpty()
+        state.userTemplates?.takeIf(String::isNotBlank)?.let { text ->
+            // Read on every menu update, so the last result is kept.
+            parsed?.takeIf { it.first == text }?.second
+                ?: TemplateJson.read(text, TemplateOrigin.USER).also { parsed = text to it }
+        }.orEmpty()
 
+    /** Stores what is not in the plugin or in a project file; other templates in [templates] are ignored. */
     fun writeUserTemplates(templates: List<ArchitectureTemplate>) {
-        state.userTemplates = if (templates.isEmpty()) null else TemplateJson.write(templates)
+        val stored = templates.filter(::isStored)
+        state.userTemplates = if (stored.isEmpty()) null else TemplateJson.write(stored)
     }
 
     companion object {
+        fun isStored(template: ArchitectureTemplate): Boolean =
+            template.origin == TemplateOrigin.USER || BuiltInTemplates.isModified(template)
+
         fun getInstance(): GeneratorSettings = service()
     }
 }

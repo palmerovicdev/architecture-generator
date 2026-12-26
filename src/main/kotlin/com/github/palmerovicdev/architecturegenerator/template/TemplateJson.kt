@@ -78,7 +78,7 @@ object TemplateJson {
         if (template.name.isBlank()) return message("template.error.name")
         if (template.folders.isEmpty()) return message("template.error.empty")
         val optionIds = template.options.map { it.id }
-        if (optionIds.any(String::isBlank) || optionIds.toSet().size != optionIds.size) return message("template.error.options")
+        if (!optionIds.all(TemplateOption::isValidId) || optionIds.toSet().size != optionIds.size) return message("template.error.options")
         var count = 0
 
         fun check(siblings: List<FolderNode>, path: String, depth: Int): String? {
@@ -86,6 +86,7 @@ object TemplateJson {
             for ((index, folder) in siblings.withIndex()) {
                 if (++count > MAX_FOLDERS) return message("template.error.count", MAX_FOLDERS)
                 FolderNames.validate(folder.name)?.let { return message("template.error.folder", path + folder.name, it) }
+                folder.formerName?.let(FolderNames::validate)?.let { return message("template.error.folder", path + folder.name, it) }
                 listOfNotNull(folder.onlyIf, folder.unless).firstOrNull { it !in optionIds }
                     ?.let { return message("template.error.unknown.option", path + folder.name, it) }
                 val twin = siblings.take(index).firstOrNull { it.name.equals(folder.name, ignoreCase = true) && canCoexist(it, folder) }
@@ -105,6 +106,7 @@ object TemplateJson {
         addProperty("name", folder.name)
         addText("onlyIf", folder.onlyIf.orEmpty())
         addText("unless", folder.unless.orEmpty())
+        addText("formerName", folder.formerName.orEmpty())
         if (folder.children.isNotEmpty()) add("children", folder.children.toArray(::writeFolder))
     }
 
@@ -129,6 +131,7 @@ object TemplateJson {
             children = json.objects("children").map { readFolder(it, depth + 1) },
             onlyIf = json.text("onlyIf").ifEmpty { null },
             unless = json.text("unless").ifEmpty { null },
+            formerName = json.text("formerName").ifEmpty { null },
         )
     }
 

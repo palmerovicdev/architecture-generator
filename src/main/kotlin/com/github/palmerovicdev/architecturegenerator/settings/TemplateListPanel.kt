@@ -2,6 +2,7 @@ package com.github.palmerovicdev.architecturegenerator.settings
 
 import com.github.palmerovicdev.architecturegenerator.ArchitectureGeneratorBundle.message
 import com.github.palmerovicdev.architecturegenerator.template.ArchitectureTemplate
+import com.github.palmerovicdev.architecturegenerator.template.BuiltInTemplates
 import com.github.palmerovicdev.architecturegenerator.template.FolderNode
 import com.github.palmerovicdev.architecturegenerator.template.TemplateFormatException
 import com.github.palmerovicdev.architecturegenerator.template.TemplateJson
@@ -34,7 +35,8 @@ class TemplateListPanel(private val project: Project) {
     private val list = object : CheckBoxList<ArchitectureTemplate>() {
         override fun getSecondaryText(index: Int): String? = getItemAt(index)?.let {
             when (it.origin) {
-                TemplateOrigin.BUILT_IN -> message("settings.origin.built.in")
+                TemplateOrigin.BUILT_IN ->
+                    if (BuiltInTemplates.isModified(it)) message("settings.origin.modified") else message("settings.origin.built.in")
                 TemplateOrigin.PROJECT -> message("settings.origin.project")
                 TemplateOrigin.USER -> null
             }
@@ -44,12 +46,14 @@ class TemplateListPanel(private val project: Project) {
     val component: JComponent = ToolbarDecorator.createDecorator(list)
         .setAddAction { edit(newTemplate(message("settings.new.name"), listOf(FolderNode("folder"))), replace = null) }
         .setEditAction { selected()?.let { edit(it, replace = it) } }
-        .setEditActionUpdater { selected()?.origin == TemplateOrigin.USER }
         .setRemoveAction { remove() }
-        .setRemoveActionUpdater { selected()?.origin == TemplateOrigin.USER }
+        .setRemoveActionUpdater { selected().let { it != null && it.origin != TemplateOrigin.BUILT_IN } }
         .setMoveUpAction { move(-1) }
         .setMoveDownAction { move(1) }
         .addExtraAction(action("settings.duplicate", AllIcons.Actions.Copy, { selected() != null }) { duplicate() })
+        .addExtraAction(
+            action("settings.reset", AllIcons.Actions.Rollback, { selected()?.let(BuiltInTemplates::isModified) == true }) { resetToOriginal() },
+        )
         .addExtraAction(action("settings.from.folder", AllIcons.Actions.NewFolder) { createFromFolder() })
         .addExtraAction(action("settings.import", AllIcons.ToolbarDecorator.Import) { import() })
         .addExtraAction(action("settings.export", AllIcons.ToolbarDecorator.Export, { selected() != null }) { export() })
@@ -61,7 +65,10 @@ class TemplateListPanel(private val project: Project) {
     }
 
     val templates: List<ArchitectureTemplate> get() = (0 until list.itemsCount).mapNotNull(list::getItemAt)
-    val userTemplates: List<ArchitectureTemplate> get() = templates.filter { it.origin == TemplateOrigin.USER }
+    /** Templates kept in the user's settings, as [GeneratorSettings.readUserTemplates] returns them. */
+    val userTemplates: List<ArchitectureTemplate>
+        get() = templates.filter(GeneratorSettings::isStored).map { it.copy(origin = TemplateOrigin.USER) }
+    val projectTemplates: List<ArchitectureTemplate> get() = templates.filter { it.origin == TemplateOrigin.PROJECT }
     val hidden: Set<String> get() = templates.filterNot(list::isItemSelected).mapTo(mutableSetOf()) { it.id }
 
     fun show(templates: List<ArchitectureTemplate>, hidden: Set<String>, selectedId: String? = null) {
@@ -102,6 +109,11 @@ class TemplateListPanel(private val project: Project) {
     private fun remove() {
         val template = selected() ?: return
         show(templates - template, hidden)
+    }
+
+    private fun resetToOriginal() {
+        val original = selected()?.let { BuiltInTemplates.find(it.id) } ?: return
+        show(templates.map { if (it.id == original.id) original else it }, hidden, original.id)
     }
 
     private fun move(offset: Int) {

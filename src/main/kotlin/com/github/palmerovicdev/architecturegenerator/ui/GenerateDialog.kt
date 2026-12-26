@@ -8,8 +8,10 @@ import com.github.palmerovicdev.architecturegenerator.plan.blocker
 import com.github.palmerovicdev.architecturegenerator.settings.GeneratorProjectSettings
 import com.github.palmerovicdev.architecturegenerator.settings.GeneratorSettings
 import com.github.palmerovicdev.architecturegenerator.settings.TemplateCatalog
+import com.github.palmerovicdev.architecturegenerator.settings.TemplateEditorDialog
 import com.github.palmerovicdev.architecturegenerator.template.ArchitectureTemplate
 import com.github.palmerovicdev.architecturegenerator.template.FolderNames
+import com.github.palmerovicdev.architecturegenerator.template.TemplateFormatException
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.observable.util.whenItemSelected
@@ -18,6 +20,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.DialogWrapper
+import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.openapi.ui.ValidationInfo
 import com.intellij.openapi.util.io.FileUtil
@@ -34,6 +37,8 @@ import com.intellij.ui.dsl.builder.columns
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.util.ui.JBUI
 import java.awt.BorderLayout
+import java.io.IOException
+import javax.swing.DefaultComboBoxModel
 import javax.swing.JComponent
 import javax.swing.JEditorPane
 import javax.swing.JPanel
@@ -41,7 +46,7 @@ import javax.swing.JPanel
 /** The one dialog used by every architecture. It only collects choices: nothing is written until it is accepted. */
 class GenerateDialog(
     private val project: Project,
-    private val catalog: TemplateCatalog,
+    private var catalog: TemplateCatalog,
     initialTemplate: ArchitectureTemplate,
     private val initialDestination: VirtualFile,
 ) : DialogWrapper(project) {
@@ -93,7 +98,8 @@ class GenerateDialog(
 
     override fun createCenterPanel(): JComponent = panel {
         row(message("dialog.architecture")) {
-            cell(templateBox).align(AlignX.FILL)
+            cell(templateBox).align(AlignX.FILL).resizableColumn()
+            link(message("dialog.edit")) { editTemplate() }
         }
         row("") { descriptionLabel = comment("").component }
         row(message("dialog.location")) {
@@ -154,6 +160,33 @@ class GenerateDialog(
         val path = locationField.text.trim()
         if (path == initialDestination.presentableUrl) return initialDestination.takeIf { it.isValid }
         return LocalFileSystem.getInstance().findFileByPath(FileUtil.toSystemIndependentName(path))
+    }
+
+    /** Edits the selected template and saves it right away, for this and later generations. */
+    private fun editTemplate() {
+        val editor = TemplateEditorDialog(project, template, (catalog.templates - template).mapTo(mutableSetOf()) { it.name })
+        if (!editor.showAndGet()) return
+        val edited = editor.template()
+        try {
+            TemplateCatalog.save(project, edited)
+        } catch (e: TemplateFormatException) {
+            Messages.showErrorDialog(project, e.message.orEmpty(), message("settings.error.title"))
+            return
+        } catch (e: IOException) {
+            Messages.showErrorDialog(project, e.localizedMessage.orEmpty(), message("settings.error.title"))
+            return
+        }
+        showEdited(edited.id)
+    }
+
+    internal fun showEdited(id: String) {
+        catalog = TemplateCatalog.load(project)
+        val edited = catalog.find(id) ?: return
+        templateBox.model = DefaultComboBoxModel((catalog.visible + edited).distinctBy { it.id }.toTypedArray())
+        templateBox.item = edited
+        excluded = emptySet()
+        showOptions()
+        refresh()
     }
 
     private fun showOptions() {

@@ -2,6 +2,7 @@ package com.github.palmerovicdev.architecturegenerator.action
 
 import com.github.palmerovicdev.architecturegenerator.GeneratorTestCase
 import com.github.palmerovicdev.architecturegenerator.settings.GeneratorSettings
+import com.github.palmerovicdev.architecturegenerator.settings.TemplateCatalog
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.ActionPlaces
 import com.intellij.openapi.actionSystem.ActionUpdateThread
@@ -39,6 +40,16 @@ class ActionsTest : GeneratorTestCase() {
         val names = group.getChildren(event(group, root)).map { it.templatePresentation.text }
         assertEquals("MVVM", names.first())
         assertFalse("MVC" in names)
+    }
+
+    fun testEditedBuiltInIsShownWithItsNewName() {
+        val action = manager.getAction(ArchitectureActionGroup.BUILT_IN_ACTIONS.getValue("mvc"))
+        fun shown() = event(action, root).also(action::update).presentation.text
+        assertEquals("MVC", shown())
+        TemplateCatalog.save(project, template("mvc").copy(name = "My_MVC"))
+        assertEquals("My_MVC", shown())
+        TemplateCatalog.save(project, template("mvc"))
+        assertEquals("MVC", shown())
     }
 
     fun testVisibleOnlyWithAValidDestination() {

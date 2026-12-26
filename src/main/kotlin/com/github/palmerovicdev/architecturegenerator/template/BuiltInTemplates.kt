@@ -72,6 +72,12 @@ object BuiltInTemplates {
         ),
     )
 
+    /** The template as shipped, whatever the user changed. */
+    fun find(id: String): ArchitectureTemplate? = all.firstOrNull { it.id == id }
+
+    fun isModified(template: ArchitectureTemplate): Boolean =
+        template.origin == TemplateOrigin.BUILT_IN && template != find(template.id)
+
     private fun dir(name: String, vararg children: FolderNode) = FolderNode(name, children.toList())
 
     private fun builtIn(id: String, name: String, description: String, icon: TemplateIcon, vararg folders: FolderNode) =

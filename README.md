@@ -110,11 +110,13 @@ viewModel/
 |---|---|
 | Initial architecture, reuse of existing folders, skipping the dialog, selecting the result | All projects |
 | Root folder name style, `.gitkeep` in empty folders, split Flutter data sources | This project, stored in `.idea/architecture-generator.xml` |
-| Templates: visibility and order in the menu, your own templates | All projects |
+| Templates: visibility and order in the menu, your own templates and your changes to the included ones | All projects |
 
 ## Templates
 
-Included templates are read-only: use **Duplicate** to change one. In the editor, write one folder per line and indent it to nest it:
+Every template can be edited, including the built-in ones: use **Edit…** in the dialog or in the settings. **Reset to Original** in the settings restores a built-in template.
+
+The editor shows the folders as a tree and as text. In the tree, rename folders in place, drag them to move them, and choose which ones depend on an option. In the text, write one folder per line and indent it to nest it:
 
 ```text
 api
@@ -166,9 +168,11 @@ export JAVA_HOME="/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home"
 | `./gradlew buildPlugin` | Build the ZIP in `build/distributions` |
 | `./gradlew verifyPlugin` | Check binary compatibility with the installed IDE |
 
-On CI, where `CI=true` and no path is set, the IDE version in `platformVersion` is downloaded.
+In the release workflow, where `CI=true` and no path is set, the IDE version in `platformVersion` is downloaded.
 
-To release, push to `main`, review the draft created on GitHub and publish it. That runs `publishPlugin`, which needs the secrets `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and `PRIVATE_KEY_PASSWORD`. Versions such as `2.1.0-beta.1` go to the `beta` channel.
+There are no automatic checks on pull requests: run `./gradlew check verifyPlugin` before merging.
+
+To release, publish a GitHub release whose tag is the version. That runs `publishPlugin`, which needs the secrets `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and `PRIVATE_KEY_PASSWORD`. Versions such as `2.1.0-beta.1` go to the `beta` channel.
 
 ## License
 

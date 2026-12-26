@@ -6,9 +6,11 @@ import com.github.palmerovicdev.architecturegenerator.template.BuiltInTemplates
 import com.github.palmerovicdev.architecturegenerator.template.TemplateFormatException
 import com.github.palmerovicdev.architecturegenerator.template.TemplateJson
 import com.github.palmerovicdev.architecturegenerator.template.TemplateOrigin
+import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.guessProjectDir
+import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import java.io.IOException
@@ -44,8 +46,11 @@ class TemplateCatalog private constructor(val templates: List<ArchitectureTempla
                 emptyList()
             }
 
-            val templates = BuiltInTemplates.all +
-                attempt(message("catalog.source.user")) { GeneratorSettings.getInstance().readUserTemplates() } +
+            val stored = attempt(message("catalog.source.user")) { GeneratorSettings.getInstance().readUserTemplates() }
+            val templates = BuiltInTemplates.all.map { original ->
+                stored.firstOrNull { it.id == original.id }?.copy(origin = TemplateOrigin.BUILT_IN) ?: original
+            } +
+                stored.filter { BuiltInTemplates.find(it.id) == null } +
                 attempt(PROJECT_FILE) { readProjectTemplates(project) }
             return TemplateCatalog(sort(templates, GeneratorSettings.getInstance().state.templateOrder), problems)
         }
@@ -60,6 +65,34 @@ class TemplateCatalog private constructor(val templates: List<ArchitectureTempla
             return TemplateJson.read(VfsUtilCore.loadText(file), origin)
         }
 
+        /** Saves one edited template where it belongs, without touching the others. */
+        @Throws(TemplateFormatException::class, IOException::class)
+        fun save(project: Project, template: ArchitectureTemplate) {
+            fun List<ArchitectureTemplate>.with(new: ArchitectureTemplate) =
+                if (any { it.id == new.id }) map { if (it.id == new.id) new else it } else this + new
+
+            if (template.origin == TemplateOrigin.PROJECT) {
+                writeProjectTemplates(project, readProjectTemplates(project).with(template))
+            } else {
+                val settings = GeneratorSettings.getInstance()
+                val others = settings.readUserTemplates().filter { it.id != template.id }
+                settings.writeUserTemplates(others + template)
+            }
+        }
+
+        /** Replaces the templates of the project file, creating it when needed. */
+        @Throws(IOException::class)
+        fun writeProjectTemplates(project: Project, templates: List<ArchitectureTemplate>) {
+            val text = TemplateJson.write(templates.map { it.copy(id = it.id.removePrefix(PROJECT_ID_PREFIX)) })
+            val root = project.guessProjectDir() ?: throw IOException(message("destination.error.missing"))
+            WriteCommandAction.writeCommandAction(project)
+                .withName(message("command.templates"))
+                .run<IOException> {
+                    VfsUtil.saveText(root.findChild(PROJECT_FILE) ?: root.createChildData(this, PROJECT_FILE), text)
+                }
+        }
+
+        @Throws(TemplateFormatException::class, IOException::class)
         private fun readProjectTemplates(project: Project): List<ArchitectureTemplate> {
             val file = project.guessProjectDir()?.findChild(PROJECT_FILE)?.takeIf { !it.isDirectory } ?: return emptyList()
             // Prefixed ids: a project file can never replace a built-in or user template.

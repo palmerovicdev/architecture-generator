@@ -9,7 +9,9 @@
 - One dialog for all architectures, with a preview of new folders, existing ones and conflicts.
 - Uncheck folders in the preview to leave them out.
 - Settings in **Tools | Architecture Generator**.
-- Your own templates: duplicate, edit, create from a folder, import and export.
+- Edit any architecture, including the built-in ones, and reset those to the original.
+- Template editor with a folder tree and text, always in sync, and options that folders can depend on.
+- Your own templates: duplicate, create from a folder, import and export.
 - Templates shared by a team in `.architecture-templates.json`.
 - Optional `.gitkeep` files, so that Git keeps empty folders.
 - The **New Architecture…** action, available from Find Action.

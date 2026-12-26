@@ -8,6 +8,7 @@ import com.github.palmerovicdev.architecturegenerator.settings.GeneratorProjectS
 import com.github.palmerovicdev.architecturegenerator.settings.GeneratorSettings
 import com.github.palmerovicdev.architecturegenerator.settings.TemplateCatalog
 import com.github.palmerovicdev.architecturegenerator.template.BuiltInTemplates
+import com.github.palmerovicdev.architecturegenerator.template.TemplateFormatException
 import com.github.palmerovicdev.architecturegenerator.ui.GenerateDialog
 import com.github.palmerovicdev.architecturegenerator.ui.GenerationRunner
 import com.intellij.openapi.actionSystem.ActionUpdateThread
@@ -25,6 +26,19 @@ open class GenerateArchitectureAction(private val templateId: String?) : DumbAwa
         event.presentation.isEnabled = problem == null
         if (event.isFromContextMenu) event.presentation.isVisible = problem == null
         event.presentation.description = problem ?: templatePresentation.description
+        showEditedTemplate(event)
+    }
+
+    /** Built-in actions are registered with a fixed name and icon, but their template can be edited. */
+    private fun showEditedTemplate(event: AnActionEvent) {
+        if (templateId == null || BuiltInTemplates.find(templateId) == null) return
+        val edited = try {
+            GeneratorSettings.getInstance().readUserTemplates().firstOrNull { it.id == templateId }
+        } catch (_: TemplateFormatException) {
+            null
+        }
+        event.presentation.setText(edited?.name ?: templatePresentation.text, false)
+        event.presentation.icon = edited?.icon?.icon ?: templatePresentation.icon
     }
 
     override fun actionPerformed(event: AnActionEvent) {

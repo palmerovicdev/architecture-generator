@@ -10,7 +10,13 @@ data class FolderNode(
     val formerName: String? = null,
 )
 
-data class TemplateOption(val id: String, val label: String, val description: String = "")
+data class TemplateOption(val id: String, val label: String, val description: String = "") {
+    companion object {
+        private val VALID_ID = Regex("[A-Za-z0-9_-]+")
+
+        fun isValidId(id: String): Boolean = VALID_ID.matches(id)
+    }
+}
 
 enum class TemplateOrigin { BUILT_IN, USER, PROJECT }
 

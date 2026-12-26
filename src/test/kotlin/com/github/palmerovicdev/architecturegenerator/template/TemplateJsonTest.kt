@@ -13,10 +13,8 @@ class TemplateJsonTest {
     private fun withFolders(folders: String) = """{"schemaVersion":1,"templates":[{"id":"a","name":"A","folders":$folders}]}"""
 
     @Test
-    fun roundTripKeepsEverythingButInternalData() {
-        val expected = BuiltInTemplates.all.map { template ->
-            template.copy(origin = TemplateOrigin.USER, folders = template.folders.map { it.copy(formerName = null) })
-        }
+    fun roundTripKeepsEverythingButTheOrigin() {
+        val expected = BuiltInTemplates.all.map { it.copy(origin = TemplateOrigin.USER) }
         assertEquals(expected, read(TemplateJson.write(BuiltInTemplates.all)))
     }
 

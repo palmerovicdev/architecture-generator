@@ -66,6 +66,13 @@ class GenerateDialogTest : GeneratorTestCase() {
         assertTrue(request()!!.plan().active.any { it.path == listOf("data", "remote", "models") })
     }
 
+    fun testTemplateEditedFromTheDialogIsUsed() = withDialog(BuiltInTemplates.MVC) {
+        TemplateCatalog.save(project, template(BuiltInTemplates.MVC).let { it.copy(folders = it.folders.take(1)) })
+        showEdited(BuiltInTemplates.MVC)
+        assertEquals(1, request()!!.plan().foldersToCreate)
+        assertTrue(isOKActionEnabled)
+    }
+
     fun testFileInTheWayIsReported() {
         file("model")
         withDialog(BuiltInTemplates.MVC) { assertFalse(isOKActionEnabled) }
