@@ -206,9 +206,9 @@ class FolderTree(private val options: () -> List<TemplateOption>, private val on
             val folder = (value as? DefaultMutableTreeNode)?.userObject as? FolderNode ?: return
             icon = AllIcons.Nodes.Folder
             append(folder.name)
-            fun label(id: String) = options().firstOrNull { it.id == id }?.label ?: id
-            folder.onlyIf?.let { append("  " + message("editor.condition.if", label(it)), SimpleTextAttributes.GRAYED_SMALL_ATTRIBUTES) }
-            folder.unless?.let { append("  " + message("editor.condition.unless", label(it)), SimpleTextAttributes.GRAYED_SMALL_ATTRIBUTES) }
+            // The id, as in the text next to the tree: labels are too long for a row.
+            folder.onlyIf?.let { append("  if $it", SimpleTextAttributes.GRAYED_SMALL_ATTRIBUTES) }
+            folder.unless?.let { append("  unless $it", SimpleTextAttributes.GRAYED_SMALL_ATTRIBUTES) }
         }
     }
 

@@ -11,7 +11,7 @@
 | Tests | 74, todos correctos |
 | Verificador contra IU-263.9005.84 | Compatible, sin avisos |
 | ZIP | `build/distributions/structura-1.0.0.zip` |
-| Prueba manual dentro del IDE | **Pendiente** |
+| Prueba en el IDE real | Menú, diálogo, generación, editor y ajustes funcionan en el IDE de prueba al hacer las capturas. **Falta** probar a mano arrastrar, renombrar, teclado, tema claro y lector de pantalla |
 | CI en los PR | **Retirado** por decisión del usuario. GitHub no iniciaba los jobs: cuenta bloqueada por un problema de facturación |
 | `release.yml` | **Sin ejecutar**; necesita que se resuelva la facturación de GitHub |
 
@@ -20,7 +20,7 @@
 1. Instalar el ZIP y probar a mano: seis plantillas, menú, ajustes, temas, teclado, lector de pantalla y zoom (incluye 3.13).
 2. Confirmar D1: comprobar qué plataforma usa el Android Studio estable.
 3. Resolver la facturación de GitHub y comprobar que los secretos de publicación siguen vigentes, o publicar desde el equipo.
-4. M2 y M4: capturas nuevas y ficha de Marketplace. Las imágenes de `asset/` ya no se usan en el README.
+4. M4: subir a Marketplace las seis diapositivas de `docs/marketplace/` (M2, hechas en el IDE real).
 5. 1.12: el changelog está corregido, pero el borrador 1.0.9 sigue en GitHub. Hay que borrarlo a mano.
 6. 1.16: Dependabot está agrupado; falta cerrar los PR antiguos.
 7. Subir la primera versión a mano: Marketplace no admite crear un plugin nuevo con `publishPlugin`.
@@ -285,7 +285,7 @@ Fuera de alcance: ejecutar comandos externos, instalar dependencias e inspeccion
 ## Documentación y Marketplace
 
 - [x] M1 Reescribir README y descripción: qué hace en una frase, las seis arquitecturas, ajustes y plantillas. Mantener el crédito a Tyxz.
-- [ ] M2 Hacer capturas nuevas de la interfaz final; las actuales muestran el menú antiguo sin MVVM.
+- [x] M2 Hacer capturas nuevas de la interfaz final; las actuales muestran el menú antiguo sin MVVM.
 - [x] M3 Crear un icono de 40×40 con variante oscura (B13).
 - [ ] M4 Completar en Marketplace la documentación, el enlace de incidencias y las etiquetas; hoy solo tiene "Code Quality" y "Folder".
 - [x] M5 Documentar el desarrollo: IDE local, tests, verificador y publicación.

@@ -12,6 +12,8 @@ Create the folder structure of an architecture in a few seconds, and see exactly
 Inspired by the [Clean Architecture plugin](https://github.com/Tyxz/clean_architecture_plugin) by Tyxz.
 <!-- Plugin description end -->
 
+![IntelliJ IDEA after creating a hexagonal architecture in the orders folder: 13 folders created and 5 reused](docs/marketplace/01-architecture-in-seconds.png)
+
 ## Requirements
 
 An IDE based on the IntelliJ Platform 2026.3 (build 263) or later.
@@ -33,7 +35,11 @@ Structura replaces the Architecture Generator plugin. They are separate plugins:
 
 When a folder already exists, only what is missing is added to it. Clear **Reuse existing folders** to stop instead. If a file has the name of a folder, rename it or uncheck that folder.
 
+![The New Architecture dialog: a tree that marks each folder as new, exists or skipped](docs/marketplace/02-see-it-before-it-exists.png)
+
 ## Included architectures
+
+![The New Architecture menu, with the six included architectures and one from the project](docs/marketplace/04-six-architectures-included.png)
 
 <details><summary>Clean Architecture (Flutter)</summary>
 
@@ -116,7 +122,11 @@ viewModel/
 | Root folder name style, `.gitkeep` in empty folders, split Flutter data sources | This project, stored in `.idea/structura.xml` |
 | Templates: visibility and order in the menu, your own templates and your changes to the included ones | All projects |
 
+![The settings page, with general options, project options and the list of templates](docs/marketplace/05-make-it-yours.png)
+
 ## Templates
+
+![The template editor: the folders as a tree and as text, and the options below](docs/marketplace/03-edit-every-architecture.png)
 
 Every template can be edited, including the built-in ones: use **Edit…** in the dialog or in the settings. **Reset to Original** in the settings restores a built-in template.
 
@@ -148,6 +158,8 @@ To share templates with your team, export them to `.structura.json` in the proje
   ]
 }
 ```
+
+![A project template file next to the dialog that uses it](docs/marketplace/06-share-with-your-team.png)
 
 Template files can only describe folders. Paths such as `..` or `/tmp` are rejected.
 

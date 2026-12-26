@@ -54,6 +54,7 @@ class TemplateEditorDialog(
         iconBox.renderer = IconTextRenderer({ it.icon }, { it.displayName })
         iconBox.item = original.icon
         outlineArea.font = Font(Font.MONOSPACED, Font.PLAIN, outlineArea.font.size)
+        outlineArea.margin = JBUI.insets(6, 8)
         outlineArea.getAccessibleContext().accessibleName = message("editor.text")
         folderTree.show(original.folders)
         outlineArea.whenTextChanged(disposable) { if (!updatingOutline) readOutline() }
