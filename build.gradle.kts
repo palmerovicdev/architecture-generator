@@ -1,81 +1,91 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
-
-fun properties(key: String) = providers.gradleProperty(key)
-fun environment(key: String) = providers.environmentVariable(key)
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import java.util.Properties
 
 plugins {
-    id("java")
     alias(libs.plugins.kotlin)
-    alias(libs.plugins.gradleIntelliJPlugin)
+    alias(libs.plugins.intelliJPlatform)
     alias(libs.plugins.changelog)
-    alias(libs.plugins.qodana)
-    alias(libs.plugins.kover)
 }
 
-group = properties("pluginGroup").get()
-version = properties("pluginVersion").get()
+group = providers.gradleProperty("pluginGroup").get()
+version = providers.gradleProperty("pluginVersion").get()
+
+val isCi = providers.environmentVariable("CI").map(String::toBoolean).getOrElse(false)
+
+// -PlocalIdePath=... wins over the git-ignored local.properties file.
+val localIdePath: String? = providers.gradleProperty("localIdePath")
+    .orElse(
+        providers.fileContents(layout.projectDirectory.file("local.properties")).asText.map { text ->
+            Properties().apply { load(text.reader()) }.getProperty("localIdePath").orEmpty()
+        },
+    )
+    .orNull
+    ?.takeIf(String::isNotBlank)
+
+if (localIdePath == null && !isCi) {
+    throw GradleException(
+        "localIdePath is not set. Point it to an installed IntelliJ IDEA, for example in local.properties:\n" +
+            "  localIdePath=/Applications/IntelliJ IDEA.app\n" +
+            "Local builds never download an IDE.",
+    )
+}
+if (localIdePath != null && !file(localIdePath).exists()) {
+    throw GradleException("localIdePath does not exist: $localIdePath")
+}
 
 repositories {
     mavenCentral()
-}
-
-dependencies {
-//    implementation(libs.annotations)
-}
-
-kotlin {
-    @Suppress("UnstableApiUsage")
-    jvmToolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-        vendor = JvmVendorSpec.JETBRAINS
-    }
-}
-
-intellij {
-    pluginName = properties("pluginName")
-    version = properties("platformVersion")
-    type = properties("platformType")
-
-    plugins = properties("platformPlugins").map { it.split(',').map(String::trim).filter(String::isNotEmpty) }
-}
-
-changelog {
-    groups.empty()
-    repositoryUrl = properties("pluginRepositoryUrl")
-}
-
-qodana {
-    cachePath = provider { file(".qodana").canonicalPath }
-    reportPath = provider { file("build/reports/inspections").canonicalPath }
-    saveReport = true
-    showReport = environment("QODANA_SHOW_REPORT").map { it.toBoolean() }.getOrElse(false)
-}
-
-koverReport {
-    defaults {
-        xml {
-            onCheck = true
+    intellijPlatform {
+        if (localIdePath != null) {
+            // Only libraries and tools: the IDE installers repository is deliberately not declared.
+            localPlatformArtifacts()
+            releases()
+            intellijDependencies()
+        } else {
+            defaultRepositories()
         }
     }
 }
 
-tasks {
-    wrapper {
-        gradleVersion = properties("gradleVersion").get()
+dependencies {
+    testImplementation(libs.junit)
+
+    intellijPlatform {
+        if (localIdePath != null) {
+            local(localIdePath)
+        } else {
+            intellijIdea(providers.gradleProperty("platformVersion"))
+        }
+        testFramework(TestFrameworkType.Platform)
+        pluginVerifier("1.411")
+        zipSigner()
     }
+}
 
-    patchPluginXml {
-        version = properties("pluginVersion")
-        sinceBuild = properties("pluginSinceBuild")
-        untilBuild = properties("pluginUntilBuild")
+kotlin {
+    jvmToolchain(25)
+}
 
-        // Extract the <!-- Plugin description --> section from README.md and provide for the plugin's manifest
-        pluginDescription = providers.fileContents(layout.projectDirectory.file("README.md")).asText.map {
+intellijPlatform {
+    projectName = providers.gradleProperty("pluginName")
+    instrumentCode = false
+
+    pluginConfiguration {
+        version = providers.gradleProperty("pluginVersion")
+
+        ideaVersion {
+            sinceBuild = providers.gradleProperty("pluginSinceBuild")
+            untilBuild = provider { null }
+        }
+
+        // The Marketplace description is the marked section of README.md.
+        description = providers.fileContents(layout.projectDirectory.file("README.md")).asText.map {
             val start = "<!-- Plugin description -->"
             val end = "<!-- Plugin description end -->"
-
-            with (it.lines()) {
+            with(it.lines()) {
                 if (!containsAll(listOf(start, end))) {
                     throw GradleException("Plugin description section not found in README.md:\n$start ... $end")
                 }
@@ -83,41 +93,49 @@ tasks {
             }
         }
 
-        val changelog = project.changelog // local variable for configuration cache compatibility
-        // Get the latest available change notes from the changelog file
-        changeNotes = properties("pluginVersion").map { pluginVersion ->
+        val changelog = project.changelog
+        changeNotes = providers.gradleProperty("pluginVersion").map { pluginVersion ->
             with(changelog) {
                 renderItem(
-                    (getOrNull(pluginVersion) ?: getUnreleased())
-                        .withHeader(false)
-                        .withEmptySections(false),
+                    (getOrNull(pluginVersion) ?: getUnreleased()).withHeader(false).withEmptySections(false),
                     Changelog.OutputType.HTML,
                 )
             }
         }
     }
 
-    // Configure UI tests plugin
-    // Read more: https://github.com/JetBrains/intellij-ui-test-robot
-    runIdeForUiTests {
-        systemProperty("robot-server.port", "8082")
-        systemProperty("ide.mac.message.dialogs.as.sheets", "false")
-        systemProperty("jb.privacy.policy.text", "<!--999.999-->")
-        systemProperty("jb.consents.confirmation.enabled", "false")
+    pluginVerification {
+        ides {
+            if (localIdePath != null) {
+                local(localIdePath)
+            } else {
+                create(IntelliJPlatformType.IntellijIdea, providers.gradleProperty("platformVersion"))
+            }
+        }
     }
 
-    signPlugin {
-        certificateChain = environment("CERTIFICATE_CHAIN")
-        privateKey = environment("PRIVATE_KEY")
-        password = environment("PRIVATE_KEY_PASSWORD")
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
     }
 
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
+        // 2.1.0-beta.1 goes to the "beta" channel, 2.1.0 to "default", the one users get.
+        channels = providers.gradleProperty("pluginVersion").map {
+            listOf(it.substringAfter('-', "").substringBefore('.').ifEmpty { "default" })
+        }
+    }
+}
+
+changelog {
+    groups.empty()
+    repositoryUrl = providers.gradleProperty("pluginRepositoryUrl")
+}
+
+tasks {
     publishPlugin {
-        dependsOn("patchChangelog")
-        token = environment("PUBLISH_TOKEN")
-        // The pluginVersion is based on the SemVer (https://semver.org) and supports pre-release labels, like 2.1.7-alpha.3
-        // Specify pre-release label to publish the plugin in a custom Release Channel automatically. Read more:
-        // https://plugins.jetbrains.com/docs/intellij/deployment.html#specifying-a-release-channel
-        channels.set(listOf("release"))
+        dependsOn(patchChangelog)
     }
 }
